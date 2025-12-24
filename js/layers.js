@@ -69,7 +69,11 @@ addLayer("P", {
             unlocked() {
                 return hasUpgrade(this.layer, 13)
             },
-            effect() {}
+            effect() {
+                let mult = player[this.layer].points.add(1).log10().pow(2)
+                return mult
+            },
+            effectDisplay() {return format(upgradeEffect(this.layer, this.id)) + "x"}
         },
     },
     layerShown(){return true}
