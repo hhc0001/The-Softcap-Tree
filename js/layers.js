@@ -118,11 +118,11 @@ addLayer("TN", {
     type: "normal",
     exponent: 0.1,
     gainMult() {
-        let mult = 1
+        let mult = new Decimal("1")
         return mult
     },
     gainExp() {
-        let exp = 1
+        let exp = new Decimal("1")
         return exp
     },
     row: 0,
