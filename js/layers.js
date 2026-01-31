@@ -1,26 +1,28 @@
 addLayer("P", {
-    name: "声望", // This is optional, only used in a few places, If absent it just uses the layer id.
-    symbol: "P", // This appears on the layer's node. Default is the id with the first letter capitalized
-    position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    name: "声望",
+    symbol: "P",
+    position: 0,
     startData() { return {
         unlocked: true,
 		points: new Decimal(0),
     }},
     color: "#CCFCCF",
-    requires: new Decimal(1), // Can be a function that takes requirement increases into account
-    resource: "声望点数", // Name of prestige currency
-    baseResource: "点数", // Name of resource prestige is based on
-    baseAmount() {return player.points}, // Get the current amount of baseResource
-    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 0.5, // Prestige currency exponent
-    gainMult() { // Calculate the multiplier for main currency from bonuses
-        mult = new Decimal(1)
+    requires: new Decimal(1),
+    resource: "声望点数",
+    baseResource: "点数",
+    baseAmount() {return player.points},
+    type: "normal",
+    exponent: 0.5,
+    gainMult() {
+        let mult = new Decimal(1)
         return mult
     },
-    gainExp() { // Calculate the exponent on main currency from bonuses
-        return new Decimal(1)
+    gainExp() {
+        let exp = new Decimal(1)
+        if(hasUpgrade(this.layer, 22)) exp = exp.times(upgradeEffect(this.layer, 22))
+        return exp
     },
-    row: 0, // Row the layer is in on the tree (0 is the first row)
+    row: 0,
     hotkeys: [
         {key: "p", description: "P：重置获得声望点数", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
@@ -70,11 +72,63 @@ addLayer("P", {
                 return hasUpgrade(this.layer, 13)
             },
             effect() {
-                let mult = player[this.layer].points.add(1).log10().pow(2)
+                let mult = player[this.layer].points.add(10).log10().pow(2)
                 return mult
             },
             effectDisplay() {return format(upgradeEffect(this.layer, this.id)) + "x"}
         },
+        22: {
+            title: "PU22",
+            description: "P 的获取变为原来的 1.5 次方",
+            cost: new Decimal(50),
+            unlocked() {
+                return hasUpgrade(this.layer, 21)
+            },
+            effect() {
+                let exp = 1.5
+                return exp
+            },
+            effectDisplay() {return "^" + format(upgradeEffect(this.layer, this.id))}
+        },
+        23: {
+            title: "PU23",
+            description: "解锁一个新的层级",
+            cost: new Decimal(100),
+            unlocked() {
+                return hasUpgrade(this.layer, 22)
+            }
+        },
     },
     layerShown(){return true}
+})
+
+addLayer("TN", {
+    name: "张力",
+    symbol: "TN",
+    position: 1,
+    startData() {return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    color: "#FFFFFF",
+    requires: new Decimal(25),
+    resource: "张力",
+    baseResource: "点数",
+    baseAmount() {return player.points},
+    type: "normal",
+    exponent: 0.1,
+    gainMult() {
+        let mult = 1
+        return mult
+    },
+    gainExp() {
+        let exp = 1
+        return exp
+    },
+    row: 0,
+    hotkeys: [
+        {key: "t", description: "T：重置获得张力", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown(){return hasUpgrade('P', 23) || player["TN"].points.gte(1)},
+    branches: ['P'],
 })
